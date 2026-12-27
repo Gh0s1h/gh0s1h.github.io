@@ -2,7 +2,7 @@
 
 ---
 
-*lab link: * https://www.hacksmarter.org/courses/5018ef14-b136-4331-aef0-8fb0a88a3efb/take/verbose
+*lab link:* https://www.hacksmarter.org/courses/5018ef14-b136-4331-aef0-8fb0a88a3efb/take/verbose
 
 ---
 
