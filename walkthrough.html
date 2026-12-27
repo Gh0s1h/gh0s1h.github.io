@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b0a">
+  <title>Walkthrough — Gh0s1h</title>
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Gh0s1h home">
+      <img class="brand-logo" src="assets/logo.jpg" alt="" width="34" height="34">
+      <span class="brand-name">Gh0s1h<span class="brand-dot">.</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html#about">About</a>
+      <a href="index.html#walkthroughs">Walkthroughs</a>
+      <a href="index.html#tools">Tools</a>
+      <a class="nav-contact" href="index.html#contact">Contact <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main class="section-wrap walkthrough-layout">
+    <div class="walkthrough-main">
+      <div class="walkthrough-meta">
+        <a class="walkthrough-back" href="index.html#walkthroughs">← Back to walkthroughs</a>
+        <h1 class="walkthrough-title" id="wt-title">Loading…</h1>
+      </div>
+      <article class="walkthrough-content" id="wt-content"></article>
+    </div>
+    <aside class="walkthrough-toc" id="wt-toc">
+      <p class="toc-label">ON THIS PAGE</p>
+      <nav id="toc-nav"></nav>
+    </aside>
+  </main>
+
+  <footer class="site-footer section-wrap">
+    <a class="brand" href="#home"><img class="brand-logo" src="assets/logo.jpg" alt="" width="34" height="34"><span class="brand-name"><span class="brand-dot">Gh0s1h.</span></span></a>
+    <p>Hack the Planet</p>
+    <div class="footer-right">
+      <span>© <span id="year"></span> <a href="https://github.com/Gh0s1h/gh0s1h.github.io" target="_blank" rel="noreferrer">gh0s1h.github.io</a> is licensed under the <a href="https://github.com/Gh0s1h/gh0s1h.github.io/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></span>
+      <a href="#">BACK TO TOP ↑</a>
+    </div>
+  </footer> 
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const file = params.get('file') || '';
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    if (!file) {
+      document.getElementById('wt-content').innerHTML = '<p class="wt-error">No file specified. Use ?file=your-walkthrough</p>';
+    } else {
+      fetch(`walkthroughs/${file}.md`)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(md => {
+          md = md.replace(/!\[\[([^\]]+)\]\]/g, (match, name) => `![img](walkthroughs/images/${name.replace(/ /g, '%20')})`);
+          const html = marked.parse(md);
+          document.getElementById('wt-content').innerHTML = html;
+
+          const h1 = document.querySelector('#wt-content h1');
+          if (h1) {
+            document.getElementById('wt-title').textContent = h1.textContent;
+            h1.remove();
+            document.title = `${h1.textContent} — Gh0s1h`;
+          } else {
+            document.getElementById('wt-title').textContent = file;
+            document.title = `${file} — Gh0s1h`;
+          }
+
+          const headings = document.querySelectorAll('#wt-content h2, #wt-content h3, #wt-content h4, #wt-content h5, #wt-content h6');
+          headings.forEach((h, i) => { h.id = `heading-${i}`; });
+
+          const tocNav = document.getElementById('toc-nav');
+          tocNav.innerHTML = '';
+          headings.forEach((h, i) => {
+            const a = document.createElement('a');
+            a.href = `#heading-${i}`;
+            a.textContent = h.textContent;
+            a.dataset.level = h.tagName.toLowerCase();
+            tocNav.appendChild(a);
+          });
+
+          const tocLinks = [...tocNav.querySelectorAll('a')];
+          const headingObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                tocLinks.forEach(l => l.classList.remove('active'));
+                const link = tocNav.querySelector(`a[href="#${entry.target.id}"]`);
+                if (link) link.classList.add('active');
+              }
+            });
+          }, { rootMargin: '-20% 0px -70% 0px' });
+          headings.forEach(h => headingObserver.observe(h));
+
+          document.querySelectorAll('pre code').forEach(block => {
+            hljs.highlightElement(block);
+          });
+        })
+        .catch(err => {
+          document.getElementById('wt-content').innerHTML = `<p class="wt-error">Could not load "${file}.md" — ${err.message}</p>`;
+        });
+    }
+  </script>
+</body>
+</html>   

@@ -38,4 +38,4 @@ const sectionObserver = new IntersectionObserver(entries => {
     }
   });
 }, { rootMargin: '-35% 0px -55% 0px' });
-sections.forEach(section => sectionObserver.observe(section));
+sections.forEach(section => sectionObserver.observe(section));   
