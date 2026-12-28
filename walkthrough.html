@@ -117,7 +117,12 @@
           });
         })
         .catch(err => {
-          document.getElementById('wt-content').innerHTML = `<p class="wt-error">Could not load "${file}.md" — ${err.message}</p>`;
+          const wtContent = document.getElementById('wt-content');
+          wtContent.textContent = '';
+          const p = document.createElement('p');
+          p.className = 'wt-error';
+          p.textContent = `Could not load "${file}.md" — ${err.message}`;
+          wtContent.appendChild(p);
         });
     }
   </script>
