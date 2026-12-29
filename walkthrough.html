@@ -13,6 +13,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b0a">
   <title>Walkthrough — Gh0s1h</title>
+  <meta name="description" id="meta-desc" content="Cybersecurity and CTF lab walkthrough by Gh0s1h.">
   <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,6 +71,24 @@
     if (!file) {
       document.getElementById('wt-content').innerHTML = '<p class="wt-error">No file specified. Use ?file=your-walkthrough</p>';
     } else {
+      const [platformRaw, boxRaw] = file.split('/');
+      const boxName = decodeURIComponent(boxRaw || platformRaw || '');
+      const platforms = {
+        hacksmarter: 'HackSmarter',
+        hackerdna: 'HackerDNA',
+        'pg-offsec': 'OffSec Proving Grounds'
+      };
+      const platformName = boxRaw ? (platforms[platformRaw] || platformRaw) : 'CTF';
+
+      document.title = `${boxName} Walkthrough — ${platformName} Writeup | Gh0s1h`;
+      const metaDesc = document.getElementById('meta-desc');
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          'content',
+          `Step-by-step ${boxName} walkthrough and writeup for ${platformName} by Gh0s1h, covering enumeration, exploitation, and privilege escalation.`
+        );
+      }
+
       fetch(`walkthroughs/${file}.md`)
         .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then(md => {
@@ -79,12 +98,12 @@
 
           const h1 = document.querySelector('#wt-content h1');
           if (h1) {
-            document.getElementById('wt-title').textContent = h1.textContent;
+            const titleText = h1.textContent.trim();
+            document.getElementById('wt-title').textContent = titleText;
             h1.remove();
-            document.title = `${h1.textContent} — Gh0s1h`;
+            document.title = `${titleText} Walkthrough — ${platformName} Writeup | Gh0s1h`;
           } else {
-            document.getElementById('wt-title').textContent = file;
-            document.title = `${file} — Gh0s1h`;
+            document.getElementById('wt-title').textContent = boxName;
           }
 
           const headings = document.querySelectorAll('#wt-content h2, #wt-content h3, #wt-content h4, #wt-content h5, #wt-content h6');
@@ -127,4 +146,4 @@
     }
   </script>
 </body>
-</html>   
+</html>
